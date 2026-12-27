@@ -157,6 +157,9 @@ def test_readings_request_and_filter(api):
     assert [r.value for r in only] == [1.8]
     assert only[0].timestamp == datetime(2026, 12, 27, 4, 12, 0, 123456, tzinfo=timezone.utc)
 
+    client.devices.readings(Device.from_api(DEVICE), start, start + timedelta(days=7), aggregation="raw")
+    assert calls[-1][2]["aggregation"] == "raw"
+
 
 def test_readings_rejects_bad_arguments(api):
     client, _, calls = api

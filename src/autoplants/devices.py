@@ -107,9 +107,10 @@ class Devices:
 
         El rango va de 15 minutos a 366 días. Cada valor es el promedio de un intervalo (el máximo, para la lluvia).
         ``aggregation`` es ese intervalo (``"15m"``, ``"1h"``, ``"1d"``); si no se indica, se elige según el rango.
+        Con ``"raw"`` llega cada lectura como la envió el dispositivo, sin agrupar (hasta 31 días por pedido).
         """
-        if aggregation is not None and not re.fullmatch(r"[1-9]\d{0,4}[smhdw]", aggregation):
-            raise ValueError('aggregation tiene que ser un número y una unidad: "15m", "1h", "1d"')
+        if aggregation is not None and not re.fullmatch(r"raw|[1-9]\d{0,4}[smhdw]", aggregation):
+            raise ValueError('aggregation tiene que ser un número y una unidad ("15m", "1h", "1d"), o "raw"')
         end = _utc(end, "end") if end else datetime.now(timezone.utc)
         start = _utc(start, "start") if start else end - timedelta(hours=24)
         if start >= end:
