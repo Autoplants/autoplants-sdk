@@ -105,9 +105,11 @@ class Devices:
     ) -> Readings:
         """Lecturas entre ``start`` y ``end``. Sin fechas, las últimas 24 horas.
 
-        El rango va de 15 minutos a 366 días. Cada valor es el promedio de un intervalo (el máximo, para la lluvia).
+        El rango va de 15 minutos a 366 días. Cada valor es el promedio de un intervalo.
+        En la lluvia son los milímetros caídos en ese intervalo, así que se pueden sumar.
         ``aggregation`` es ese intervalo (``"15m"``, ``"1h"``, ``"1d"``); si no se indica, se elige según el rango.
-        Con ``"raw"`` llega cada lectura como la envió el dispositivo, sin agrupar (hasta 31 días por pedido).
+        Con ``"raw"`` llega cada lectura como la envió el dispositivo, sin agrupar (hasta 31 días por pedido);
+        ahí la lluvia es lo acumulado desde que empezó.
         """
         if aggregation is not None and not re.fullmatch(r"raw|[1-9]\d{0,4}[smhdw]", aggregation):
             raise ValueError('aggregation tiene que ser un número y una unidad ("15m", "1h", "1d"), o "raw"')
@@ -129,7 +131,7 @@ class Devices:
         return Readings([Reading.from_api(s) for s in data.get("stats") or []], parse_datetime(data.get("lastUpdate")))
 
     def daily_summary(self, device: DeviceRef, day: Optional[date] = None) -> DailySummary:
-        """Mínimo, máximo y promedio de cada sensor en un día (hoy, si no se indica)."""
+        """Mínimo, máximo y promedio de cada sensor en un día, y el total de lluvia (``SUM``). Sin fecha, el de ayer."""
         params = {"date": day.strftime("%d-%m-%Y")} if day else None
         return DailySummary.from_api(self._call("GET", device, "/stats-resume", params=params))
 

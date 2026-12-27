@@ -44,7 +44,7 @@ Los dispositivos envían datos cada 10 o 15 minutos. Según lo que necesites:
 | El valor actual de cada sensor | `client.devices.latest(device)` |
 | Una serie para graficar o comparar | `client.devices.readings(device, start, end, aggregation="1h")` |
 | Todas las lecturas originales | `client.devices.readings(device, start, end, aggregation="raw")` |
-| Mínimo, máximo y promedio de un día | `client.devices.daily_summary(device, day)` |
+| Mínimo, máximo y promedio de un día, y lluvia total | `client.devices.daily_summary(device, day)` |
 
 `device` puede ser un dispositivo de `client.devices.list()` o su `id`. Los ejemplos que siguen usan:
 
@@ -91,7 +91,7 @@ for reading in readings.filter(metric="TEMPERATURE"):
 
 `filter()` también acepta `sensor_type`, para separar por ejemplo la temperatura del aire de la del suelo: `readings.filter(metric="TEMPERATURE", sensor_type="SOIL")`.
 
-- `aggregation` es el intervalo: `"15m"`, `"1h"`, `"1d"`. Cada valor es el promedio de ese intervalo; en la lluvia es el máximo, y en el tipo de precipitación, el último.
+- `aggregation` es el intervalo: `"15m"`, `"1h"`, `"1d"`. Cada valor es el promedio de ese intervalo; en la lluvia son los milímetros que cayeron en él, y en el tipo de precipitación, el código más alto.
 - Sin `aggregation`, el intervalo se elige según el rango: de 15 minutos para un día, 1 hora para una semana, 6 horas para un mes.
 - El rango va de 15 minutos a 366 días. Sin fechas, trae las últimas 24 horas.
 - Las fechas tienen que incluir zona horaria. Para usar la hora local, importá `ZoneInfo` de `zoneinfo`: `datetime(2026, 12, 24, tzinfo=ZoneInfo("America/Argentina/Buenos_Aires"))`.
@@ -128,7 +128,7 @@ for sensor in summary.sensors:
         print(sensor.sensor_name, item.metric, item.statistic, item.value)
 ```
 
-`statistic` es `MIN`, `MAX` o `AVERAGE`. El día se toma en la zona horaria del dispositivo (`summary.timezone`). Sin fecha, trae el de hoy.
+`statistic` es `MIN`, `MAX` o `AVERAGE`; la lluvia trae solo `SUM`, el total del día. El día se toma en la zona horaria del dispositivo (`summary.timezone`). Sin fecha, trae el de ayer.
 
 ### pandas y CSV
 
@@ -156,7 +156,7 @@ python examples/datos_crudos.py ID_DEL_DISPOSITIVO 48   # últimas 48 horas
 | `PRESSURE` | Presión atmosférica | hPa |
 | `WIND_SPEED` | Velocidad del viento | m/s (el panel la muestra en km/h) |
 | `WIND_DIRECTION` | Dirección del viento | ° |
-| `PRECIPITATIONS` | Lluvia acumulada | mm |
+| `PRECIPITATIONS` | Lluvia | mm |
 | `PRECIPITATION_TYPE` | Tipo de precipitación | código |
 | `SOLAR_RADIATION` | Radiación solar | W/m² |
 | `MOISTURE` | Humedad del suelo | % |
@@ -170,7 +170,10 @@ Cada dispositivo trae solo las métricas de los sensores que tiene conectados.
 
 `PRECIPITATION_TYPE` es un código: 0 nada, 1 lluvia, 2 nieve, 3 lluvia y nieve, 4 granizo, 5 granizo y lluvia, 6 granizo y nieve, 7 las tres.
 
-`PRECIPITATIONS` acumula durante cada lluvia y vuelve a 0 cuando termina: no sumes las lecturas entre sí.
+`PRECIPITATIONS` cambia según cómo la pidas:
+
+- Con un intervalo (`"1h"`, `"1d"`) son los milímetros caídos en cada uno. Se pueden sumar para obtener el total.
+- Con `"raw"` y en la última lectura es lo que acumuló el equipo desde que empezó esa lluvia, y vuelve a 0 cuando termina. No sumes esas lecturas entre sí.
 
 | `sensor_type` | Sensor | Mide |
 |---|---|---|

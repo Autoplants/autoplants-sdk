@@ -278,7 +278,7 @@ class SensorSummary:
 
 @dataclass(frozen=True)
 class DailySummary:
-    """Mínimos, máximos y promedios de un día. ``timezone`` es la zona horaria del dispositivo."""
+    """Mínimos, máximos y promedios de un día, y el total de lluvia. ``timezone`` es la zona horaria del dispositivo."""
 
     date: Optional[date]
     timezone: Optional[str]
