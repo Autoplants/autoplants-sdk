@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "autoplants"
+version = "0.1.0"
+description = "SDK oficial de Autoplants para Python"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Autoplants", email = "soporte@autoplants.com.ar" }]
+dependencies = ["requests>=2.31,<3"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Private :: Do Not Upload",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+pandas = ["pandas>=1.5"]
+dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.5", "types-requests", "build"]
+
+[project.urls]
+Homepage = "https://www.autoplants.com.ar"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/autoplants"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
